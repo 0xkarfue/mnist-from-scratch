@@ -60,4 +60,51 @@ class NeuralNetwork:
         A2 = self.cache["A2"]
         A3 = self.cache["A3"]
         
-       
+        m = y_true.shape[0]
+
+        dZ3 = A3.copy()
+        dZ3[np.arange(m), y_true] -= 1
+        dZ3 /= m
+
+        # gradients for output layer weight and bias
+        dW3 = A2.T @ dZ3
+        db3 = np.sum(dZ3, axis=0, keepdims=True)
+
+        # Pass gradient backward into second hidden layer
+        dA2 = dZ3 @ self.W3.T
+        dZ2 = dA2 * relu_derivative(Z2)
+
+        # Gradients for second hidden layer
+        dW2 = A1.T @ dZ2
+        db2 = np.sum(dZ2, axis=0, keepdims=True)
+
+        # Pass gradient backwards into first hidden layer
+        dA1 = dZ2 @ self.W2.T
+        dZ1 = dA1 * relu_derivative(Z1)
+
+        # Gradients for first hidden layer
+        dW1 = X.T @ dZ1
+        db1 = np.sum(dZ1, axis=0, keepdims=True)
+
+        self.grads = {
+            "dW1": dW1,
+            "db1": db1,
+            "dW2": dW2,
+            "db2": db2,
+            "dW3": dW3,
+            "db3": db3
+        }
+        
+    
+    def update(self, learning_rate):
+
+        # Update weights using their gradients
+        self.W1 -= learning_rate * self.grads["dW1"]
+        self.W2 -= learning_rate * self.grads["dW2"]
+        self.W3 -= learning_rate * self.grads["dW3"]
+
+        # Update biases using their gradients
+        self.b1 -= learning_rate * self.grads["db1"]
+        self.b2 -= learning_rate * self.grads["db2"]
+        self.b3 -= learning_rate * self.grads["db3"]
+
